@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>步记</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="workspace-background" aria-hidden="true"></div>
+<header class="masthead">
+  <div class="mast-inner">
+    <a class="brand" href="#timeline" aria-label="步记，时间轴"><img src="icon.png" alt=""><span>步记</span></a>
+    <nav aria-label="主导航">
+      <button id="timelineTab" data-page="timeline" aria-current="page"><i data-icon="calendar"></i>时间轴</button>
+      <button id="settingsTab" data-page="settings"><i data-icon="settings"></i>选项设置</button>
+    </nav>
+    <span id="saveState" class="save-state" aria-live="polite"><b></b><span>正在载入</span></span>
+  </div>
+</header>
+<main>
+<section id="timelinePage" aria-labelledby="periodTitle">
+  <div class="hero">
+    <div>
+      <h1 id="periodTitle">时间轴</h1>
+      <p id="periodSummary" class="summary"></p>
+    </div>
+    <button id="addDone" class="primary"><i data-icon="plus"></i> 记录已办</button>
+  </div>
+  <div class="toolbar">
+    <div class="toolbar-group range-controls">
+      <div class="segmented" aria-label="显示范围"><button id="monthView" data-view="month">月</button><button id="weekView" data-view="week">周</button><button id="dayView" data-view="day">日</button></div>
+      <div class="stepper">
+        <button id="prevPeriod" class="icon-button" aria-label="上一周"><i data-icon="left"></i></button>
+        <button id="goToday" title="返回今天"></button>
+        <button id="nextPeriod" class="icon-button" aria-label="下一周"><i data-icon="right"></i></button>
+      </div>
+      <input id="dateJump" type="date" aria-label="跳转到指定日期" title="跳转到指定日期">
+      <button id="returnCurrent" class="return-current outline" type="button" hidden><i data-icon="target"></i><span>回到当前</span></button>
+    </div>
+    <div class="toolbar-group">
+      <div class="select-wrap"><i data-icon="sort"></i><select id="doneMode" aria-label="已办排序依据">
+        <option value="recorded">记录时间</option><option value="completed">完成时间</option><option value="manual">手动排序</option>
+      </select></div>
+      <button id="doneDirection" class="outline" aria-label="切换已办排序方向"></button>
+      <div class="select-wrap zoom-control"><i data-icon="zoom"></i><select id="toolbarZoom" aria-label="界面缩放">
+        <option value="80">80%</option><option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="125">125%</option><option value="150">150%</option>
+      </select></div>
+    </div>
+  </div>
+  <div class="board">
+    <div class="lane-header">
+      <div class="lane-title"><span class="lane-icon" data-icon="check"></span><h2>已办事项</h2><span id="doneCount" class="counter"></span></div>
+      <div id="dayLegend" class="legend" aria-label="按记录时间配色"></div>
+    </div>
+    <div id="scroller" class="board-scroll" tabindex="0" aria-label="日期时间轴，可横向滚动">
+      <div id="sheet" class="sheet">
+        <div class="grid timeline-head" id="dayHeaders"></div>
+        <div id="doneGrid" class="grid track"></div>
+      </div>
+    </div>
+    <div class="lane-header todo-header">
+      <button id="toggleTodo" class="lane-title toggle" aria-expanded="false" aria-controls="todoPanel">
+        <span class="lane-icon" data-icon="list"></span><h2>待办事项</h2><span id="todoCount" class="counter"></span><i id="todoChevron" data-icon="down"></i>
+      </button>
+      <div class="toolbar-group"><button id="addTodo" class="outline"><i data-icon="plus"></i> 添加待办</button></div>
+    </div>
+    <div id="todoPanel" class="todo-panel" hidden>
+      <div class="todo-controls">
+        <span id="todoHint" class="muted">已完成的待办保留在原日期。</span>
+        <div class="toolbar-group">
+          <div class="select-wrap"><i data-icon="sort"></i><select id="todoMode" aria-label="待办排序依据"><option value="recorded">添加时间</option><option value="manual">手动排序</option></select></div>
+          <button id="todoDirection" class="outline" aria-label="切换待办排序方向"></button>
+        </div>
+      </div>
+      <div id="todoScroller" class="board-scroll todo-scroll" tabindex="0" aria-label="待办日期时间轴，可横向滚动">
+        <div id="todoSheet" class="sheet">
+          <div class="grid timeline-head" id="todoHeaders"></div>
+          <div id="todoGrid" class="grid track todo-track" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="board-foot"><span><i data-icon="resize"></i> 拖动日期列右沿或行下沿调整尺寸</span><span id="boardHint"></span></div>
+</section>
+<section id="settingsPage" hidden aria-labelledby="settingsTitle">
+  <div class="hero"><h1 id="settingsTitle">选项设置</h1><button id="backTimeline" class="outline"><i data-icon="left"></i> 返回时间轴</button></div>
+  <div class="settings-layout">
+    <div class="settings-card">
+      <h2>外观与字体</h2>
+      <p class="setting-label" id="themeLabel">界面主题</p>
+      <div id="themes" class="themes" role="group" aria-labelledby="themeLabel"></div>
+      <div class="settings-fields">
+        <label>中文字体<input value="宋体" readonly></label><label>英文字体<input value="Times New Roman" readonly></label>
+        <label>卡片字号<select id="fontSize"></select></label><label class="color-field">文字颜色<span><input id="fontColor" type="color" value="#243832"><button id="resetColor" class="outline" type="button">跟随主题</button></span></label>
+        <label>界面缩放<div class="select-wrap zoom-control settings-zoom-select"><i data-icon="zoom"></i><select id="settingsZoom" aria-label="界面缩放">
+          <option value="80">80%</option><option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="125">125%</option><option value="150">150%</option>
+        </select></div></label>
+      </div>
+      <p class="font-sample" id="fontSample">步记 · 事项卡片 <span>Card preview</span></p>
+    </div>
+    <div class="settings-card background-card">
+      <h2>界面背景</h2>
+      <div class="background-preview" aria-hidden="true">
+        <div class="preview-sheet"><i data-icon="calendar"></i><span>时间轴</span><div class="preview-days"><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="segmented background-modes" role="group" aria-label="背景类型">
+        <button type="button" data-background="theme">跟随主题</button>
+        <button type="button" data-background="color">自定义纯色</button>
+        <button type="button" data-background="image">本地图片</button>
+      </div>
+      <label id="backgroundColorFields" class="background-color" hidden>
+        <span>背景颜色</span><input id="backgroundColor" type="color" value="#e3ebe0">
+      </label>
+      <div id="backgroundImageFields" hidden>
+        <div class="toolbar-group wallpaper-actions">
+          <button id="chooseBackgroundImage" type="button" class="outline"><i data-icon="upload"></i><span>选择图片</span></button>
+          <button id="removeBackgroundImage" type="button" class="outline" hidden>移除图片</button>
+        </div>
+        <input id="backgroundImage" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/avif,.png,.jpg,.jpeg,.webp,.bmp,.avif" hidden>
+        <div id="backgroundImageOptions" class="settings-fields wallpaper-options" hidden>
+          <label>显示方式<select id="backgroundFit"><option value="cover">铺满</option><option value="contain">完整显示</option></select></label>
+          <label><span>图片浓淡 <output id="backgroundStrengthLabel" for="backgroundStrength"></output></span><input id="backgroundStrength" type="range" min="10" max="70" step="5"></label>
+        </div>
+        <p class="setting-note muted">支持 PNG、JPG、WebP、BMP、AVIF。图片保存在本机，并随备份导出。</p>
+      </div>
+    </div>
+    <div class="settings-card">
+      <h2>时间轴</h2>
+      <div class="settings-fields">
+      <label>默认显示范围<select id="defaultView"><option value="day">一天</option><option value="week">一周</option><option value="month">一月</option></select></label>
+        <label>默认列宽（像素）<input id="columnSize" type="number" min="100" max="480" step="1"></label>
+        <label>默认行高（像素）<input id="rowSize" type="number" min="82" max="360" step="1"></label>
+      </div>
+      <label class="startup-line fit-line"><span>周视图自动铺满列宽</span><input id="fitColumns" type="checkbox" role="switch"></label>
+      <p class="muted setting-note">应用尺寸会统一设置所有日期列和事项行，关闭自动铺满，并清除单独拖动过的尺寸。</p>
+      <button id="applySize" class="outline">应用到全部行列</button>
+    </div>
+    <div class="settings-card">
+      <h2>开场与声音</h2>
+      <label class="setting-label" for="introMessage">每日开场语</label>
+      <textarea id="introMessage" class="greeting-input" maxlength="60" rows="2"></textarea>
+      <p class="muted setting-note">墨山间的红日升起后，显示这句问候。</p>
+      <div class="intro-options">
+        <label class="startup-line"><span>显示开场动画与每日问候</span><input id="introEnabled" type="checkbox" role="switch"></label>
+        <label class="startup-line"><span>卡片移动音效</span><input id="soundEffects" type="checkbox" role="switch"></label>
+      </div>
+      <div class="toolbar-group"><button id="replayWelcome" class="outline" type="button">播放开场</button><button id="previewStepSound" class="outline" type="button">试听脚步音效</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<aside id="inspector" class="inspector" hidden aria-label="事项时间详情"></aside>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="editor">
+  <form id="editForm">
+    <div class="dialog-head"><h2 id="editorTitle"></h2><button id="closeEditor" type="button" class="icon-button outline" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <label>事项名称<input id="itemTitle" maxlength="160" required autocomplete="off" placeholder="输入事项名称"></label>
+    <label>备注<textarea id="itemNote" maxlength="1400" rows="4" placeholder="可选"></textarea></label>
+    <div id="editorTimes" class="editor-times"></div>
+    <p id="editorError" class="error-text" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="deleteItem" type="button" class="text-danger" hidden>删除事项</button><span></span><button id="cancelEditor" type="button" class="outline">取消</button><button id="saveItem" type="submit" class="primary">保存</button></div>
+  </form>
+</dialog>
+<!-- 宣纸为底，近山落墨，云海留白。朱砂日轮从远山后升起，静下来时才见问候。 -->
+<dialog id="welcome" class="welcome" aria-label="步记开场">
+  <div class="dawn-art" aria-hidden="true">
+    <div class="dawn-landscape"></div>
+    <div class="dawn-horizon">
+      <svg class="dawn-sun" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="dawnPigment" x2=".28" y2="1">
+            <stop stop-color="#ad3028"/>
+            <stop offset=".57" stop-color="#c34b36"/>
+            <stop offset="1" stop-color="#e49a72"/>
+          </linearGradient>
+          <filter id="dawnEdge" x="-8%" y="-8%" width="116%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="3" seed="8" result="grain"/>
+            <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+        <path fill="url(#dawnPigment)" stroke="none" filter="url(#dawnEdge)" d="M59 9C87 8 110 30 111 58C112 87 89 109 61 111C33 112 9 90 9 61C8 32 31 10 59 9Z"/>
+      </svg>
+    </div>
+    <div class="dawn-mist"></div>
+    <div class="dawn-paper"></div>
+  </div>
+  <div class="welcome-content">
+    <h2 class="welcome-name">步记</h2>
+    <p id="welcomeMessage" class="welcome-message" aria-live="polite"></p>
+    <button id="skipWelcome" class="welcome-skip" type="button" autofocus>开始今天</button>
+  </div>
+</dialog>
+<dialog id="confirmDialog">
+  <form method="dialog">
+    <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+    <div class="dialog-actions"><span></span><button value="cancel" class="outline" autofocus>取消</button><button value="ok" class="primary">确认</button></div>
+  </form>
+</dialog>
+</body>
+</html>
