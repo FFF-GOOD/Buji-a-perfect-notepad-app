@@ -1,24 +1,46 @@
-步记 · Windows 11 桌面版
+# Buji · 步记
 
-步记（谐音“步迹”）用时间轴记下做过的事和接下来要做的事。
+**Plan what’s next. Keep a record of what you did.**
 
-安装与启动
-1. 解压整个 ZIP，保留文件夹中的文件和目录。
-2. 双击「步记.exe」。无需安装，适用于 Windows 11。
-3. 步记图标为 BuJi.ico，可用于 Windows 快捷方式。
+Buji is a Windows 11 desktop app for to-dos and a timeline of completed work. If you add a task on Monday and finish it on Wednesday, Buji keeps the original task on Monday and logs the completion on Wednesday. You can look back at both the plan and what actually happened.
 
-功能
-• 已办与待办分栏；勾选待办会同步生成已办记录，取消勾选可撤销完成。
-• 按记录时间、完成时间或手动顺序排列。手动顺序按日期分别保存。
-• 日、周、月视图；日视图收为单列精简布局，排序方式沿用周/月设置。跨日完成的待办保留原始记录，并进入完成当天的已办。
-• 切换到日视图时窗口调整为单列宽度；切换到周视图时按七列宽度调整；切换到月视图时保留当前窗口尺寸。偏离当前日期范围时可用「回到本月/本周/今天」按钮返回。
-• 在「选项设置 → 外观与字体 → 界面主题」选择「水墨」，使用宣纸色、墨灰和少量朱砂红。也可切换其他主题或自定义背景。
-• 开场为水墨山水日出。红日升起后，显示自定义问候语。可按 Esc 或点击「开始今天」跳过，也支持系统的减少动态效果设置。
-• 手动排序时，卡片抬起并从原格抽离；目标格出现落位槽，其他卡片以缓动动画让位。松开后卡片缩放落入槽位，目标背景格覆盖超过一半才换位。也支持拖动调整列宽与行高。长时间轴按日期分批显示。
+[**Download Buji for Windows 11**](https://github.com/FFF-GOOD/Buji-a-perfect-notepad-app/releases/latest)
 
-数据与隐私
-事项、设置和选用的背景图片均保存在本机，不需要联网。数据文件为：
-%LOCALAPPDATA%\RiGe\timeline.json
-每次保存会把上一份数据保留为 timeline.json.bak。
+## Get started
 
-设计字体：中文宋体；英文 Times New Roman。
+1. Open the latest release and download the **Buji Windows ZIP** under **Assets**.
+2. In Windows File Explorer, right-click the ZIP and choose **Extract All**. Open the extracted folder and keep its files together.
+3. Double-click `步记.exe`. The app interface is in Simplified Chinese. You can skip the opening animation with **Esc** or **开始今天** (Start Today).
+
+Buji runs offline once the required components are available. It uses .NET Framework 4.8 and Microsoft Edge WebView2 Runtime. If Windows reports that WebView2 is missing, use [Microsoft’s WebView2 Runtime download](https://developer.microsoft.com/microsoft-edge/webview2/#download).
+
+## Your first day in Buji
+
+| What you want to do | Where to click |
+| --- | --- |
+| Plan a task | Open **待办事项** (To-dos), then choose **添加待办** (Add To-do). |
+| Finish or reopen a task | Check the box on its card. Buji adds an entry on the completion date. Uncheck it to reopen the task and remove that linked entry. |
+| Log something you’ve already done | Choose **记录已办** (Log Completed) at the top of the timeline. |
+| See today or scan a longer stretch | Choose **日** (Day), **周** (Week), or **月** (Month). Use the arrows to browse or the return button to jump back to the current period. |
+| Edit a card | Click its pencil icon to change the title or notes. |
+
+### Make the timeline yours
+
+Sort completed cards by recorded time, completion time, or manual order. In manual mode, drag cards within the same day to arrange them. Buji remembers the order. You can also adjust the zoom, column widths, and row heights.
+
+Open **选项设置** (Settings) to try the ink-wash theme, choose a background color or image, and customize the greeting that follows the ink-wash sunrise.
+
+## Where your records live
+
+Buji saves your records, settings, and custom background on your computer. To open the data folder, press **Windows + R**, enter `%LOCALAPPDATA%\RiGe`, and press **Enter**.
+
+| File | Contents |
+| --- | --- |
+| `timeline.json` | Your current records and settings |
+| `timeline.json.bak` | The previous saved copy, when available |
+
+To back up or move your records, close Buji and copy `timeline.json`. On another PC, place the copy in the same data folder under the destination Windows account. If a file already exists there, save a copy of it first. Replacing it replaces the destination records.
+
+## Feedback
+
+If you find a bug, include the Buji release version, your Windows version, and the steps to reproduce it. Keep personal records and data files out of public reports. [Open an issue](https://github.com/FFF-GOOD/Buji-a-perfect-notepad-app/issues).
